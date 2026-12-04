@@ -21,6 +21,9 @@ class DestinationDAO:
 
     def create(self, destination: Destination) -> Destination:
         destination.validate()
+        if destination.base_cost < Decimal("0"):
+            raise ValueError("El costo base del destino no puede ser negativo.")
+
         sql = """
             INSERT INTO destinations (name, country, description, base_cost, is_active)
             VALUES (%s, %s, %s, %s, %s)
@@ -62,7 +65,7 @@ class DestinationDAO:
         try:
             conn = get_connection()
             cursor = conn.cursor()
-            cursor.execute(sql, (destination_id,))
+            cursor.execute(sql, (int(destination_id),))
             row = cursor.fetchone()
             return self._row_to_destination(row) if row else None
         except Error as exc:
@@ -103,6 +106,9 @@ class DestinationDAO:
         if destination.id is None:
             raise ValueError("El destino debe tener un ID para actualizarse.")
         destination.validate()
+        if destination.base_cost < Decimal("0"):
+            raise ValueError("El costo base del destino no puede ser negativo.")
+
         sql = """
             UPDATE destinations
             SET name = %s,
@@ -118,7 +124,7 @@ class DestinationDAO:
             destination.description,
             str(destination.base_cost),
             1 if destination.is_active else 0,
-            destination.id,
+            int(destination.id),
         )
         conn = None
         cursor = None
@@ -146,7 +152,7 @@ class DestinationDAO:
         try:
             conn = get_connection()
             cursor = conn.cursor()
-            cursor.execute(sql, (destination_id,))
+            cursor.execute(sql, (int(destination_id),))
             conn.commit()
             return cursor.rowcount > 0
         except Error as exc:
@@ -167,7 +173,7 @@ class DestinationDAO:
         try:
             conn = get_connection()
             cursor = conn.cursor()
-            cursor.execute(sql, (destination_id,))
+            cursor.execute(sql, (int(destination_id),))
             conn.commit()
             return cursor.rowcount > 0
         except Error as exc:

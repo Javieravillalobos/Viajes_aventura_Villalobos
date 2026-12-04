@@ -20,12 +20,22 @@ def load_env_file() -> None:
         os.environ.setdefault(key, value)
 
 
+def _parse_port(raw_port: str) -> int:
+    try:
+        port = int(raw_port)
+    except ValueError as exc:
+        raise ValueError(f"Puerto de base de datos inválido: '{raw_port}'.") from exc
+    if not (1 <= port <= 65535):
+        raise ValueError(f"Puerto fuera de rango válido (1-65535): {port}.")
+    return port
+
+
 def get_db_config() -> dict:
     """Return MySQL/MariaDB connection configuration."""
     load_env_file()
     return {
         "host": os.getenv("DB_HOST", "127.0.0.1"),
-        "port": int(os.getenv("DB_PORT", "3307")),
+        "port": _parse_port(os.getenv("DB_PORT", "3309")),
         "database": os.getenv("DB_NAME", "viajes_aventura"),
         "user": os.getenv("DB_USER", "root"),
         "password": os.getenv("DB_PASSWORD", ""),
@@ -41,18 +51,20 @@ def get_connection():
 def test_connection() -> bool:
     """Run a repeatable connection check against MySQL/MariaDB."""
     conn = None
+    cursor = None
     try:
         conn = get_connection()
         cursor = conn.cursor()
         cursor.execute("SELECT VERSION(), DATABASE();")
         version, db_name = cursor.fetchone()
         print(f"Conexión exitosa a {db_name} (versión servidor: {version}).")
-        cursor.close()
         return True
     except Error as exc:
         print(f"Error al conectar con MySQL/MariaDB: {exc}")
         return False
     finally:
+        if cursor is not None:
+            cursor.close()
         if conn is not None and conn.is_connected():
             conn.close()
 
