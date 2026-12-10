@@ -54,19 +54,17 @@ def option_register_client(auth: AuthService) -> None:
 
 
 def option_create_admin_for_testing(auth: AuthService) -> None:
-    """Utilidad para crear un usuario admin inicial en BD y loguearlo."""
-    print("\n--- CREAR USUARIO ADMINISTRADOR (PRUEBAS) ---")
+    """Configura el primer administrador mediante token de bootstrap."""
+    print("\n--- CONFIGURAR ADMINISTRADOR INICIAL ---")
+    token = input("Token de configuración inicial: ").strip()
     full_name = input("Nombre completo admin: ").strip()
     email = input("Correo admin: ").strip()
     password = input(f"Contraseña (mín. {MIN_PASSWORD_LENGTH} caracteres): ").strip()
-    admin = auth.create_user_with_role(
-        email=email,
-        full_name=full_name,
-        password=password,
-        role="admin",
+    admin = auth.bootstrap_first_admin(
+        email=email, full_name=full_name, password=password, bootstrap_token=token
     )
     auth.login(email, password)
-    print(f"Administrador creado e iniciado sesión (ID {admin.id}).")
+    print(f"Administrador inicial creado e iniciado sesión (ID {admin.id}).")
 
 
 def option_logout(auth: AuthService) -> None:
@@ -197,9 +195,9 @@ def option_schedule_departure(pkg_service: PackageService) -> None:
 
 def option_list_packages_and_departures(pkg_service: PackageService) -> None:
     print("\n--- PAQUETES Y SALIDAS PROGRAMADAS ---")
-    packages = pkg_service.list_packages(only_active=False)
+    packages = pkg_service.list_packages(only_active=True)
     if not packages:
-        print("No hay paquetes registrados.")
+        print("No hay paquetes activos disponibles.")
         return
 
     for pkg in packages:
@@ -212,9 +210,9 @@ def option_list_packages_and_departures(pkg_service: PackageService) -> None:
             or "Sin destinos"
         )
         print(f"\n[Paquete {pkg.id}] {pkg.name} ({estado}) | Ruta: {ruta}")
-        deps = pkg_service.list_departures(pkg.id, only_with_slots=False)
+        deps = pkg_service.list_departures(pkg.id, only_with_slots=True)
         if not deps:
-            print("   Sin salidas programadas.")
+            print("   Sin salidas con cupos disponibles.")
         for dep in deps:
             print(
                 f"   -> [Salida {dep.id}] {dep.start_date} a {dep.end_date} | "
@@ -368,7 +366,7 @@ def show_menu() -> None:
         print("[Sesión]")
         print("  1. Iniciar sesión")
         print("  2. Registrar cliente")
-        print("  3. Crear usuario ADMIN y entrar (pruebas)")
+        print("  3. Configurar primer ADMIN (requiere token .env)")
         print("  4. Cerrar sesión")
         print("[Destinos]")
         print("  5. Listar destinos")

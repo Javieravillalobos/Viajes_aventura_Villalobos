@@ -54,7 +54,10 @@ class PackageService:
             or not hasattr(destinations_with_order, "__iter__")
             or not destinations_with_order
         ):
-            raise ValueError("El paquete debe incluir al menos un destino.")
+            raise ValueError("El paquete debe incluir al menos dos destinos.")
+
+        if len(destinations_with_order) < 2:
+            raise ValueError("El paquete debe incluir al menos dos destinos.")
 
         items: List[PackageDestinationItem] = []
         seen_dest_ids = set()

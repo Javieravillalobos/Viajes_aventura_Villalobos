@@ -1,8 +1,28 @@
+
+# Variables y secretos
 .env
+.env.*
+
+# Entorno virtual
+.venv/
+venv/
+env/
+
+# Bases de datos locales
 *.db
 *.sqlite
 *.sqlite3
+
+# Python
 __pycache__/
 *.pyc
+*.pyo
+
+# Datos locales
 data/
+
+# Configuración del editor
 .vscode/
+
+# Archivos del sistema
+.DS_Store

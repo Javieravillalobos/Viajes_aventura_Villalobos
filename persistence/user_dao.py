@@ -116,3 +116,20 @@ class UserDAO:
                 cursor.close()
             if conn is not None and conn.is_connected():
                 conn.close()
+    def count_admins(self) -> int:
+        """Cuenta administradores existentes para proteger el alta inicial."""
+        conn = None
+        cursor = None
+        try:
+            conn = get_connection()
+            cursor = conn.cursor()
+            cursor.execute("SELECT COUNT(*) FROM users WHERE role = 'admin'")
+            row = cursor.fetchone()
+            return int(row[0]) if row else 0
+        except Error as exc:
+            raise RuntimeError(f"Error al verificar administradores: {exc}") from exc
+        finally:
+            if cursor is not None:
+                cursor.close()
+            if conn is not None and conn.is_connected():
+                conn.close()

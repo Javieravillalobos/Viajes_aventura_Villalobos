@@ -47,6 +47,9 @@ class TravelPackage:
 
         self.is_active = bool(self.is_active)
 
+        if len(self.destinations) < 2:
+            raise ValueError("Un paquete turístico debe incluir al menos dos destinos.")
+
         seen_dests = set()
         seen_orders = set()
         for item in self.destinations:
